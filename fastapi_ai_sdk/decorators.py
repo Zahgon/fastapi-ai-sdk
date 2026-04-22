@@ -79,39 +79,7 @@ def ai_endpoint(
 
     def decorator(func: Callable) -> Callable:
         @functools.wraps(func)
-        async def wrapper(*args: Any, **kwargs: Any) -> Response:
-            # Extract message_id if parameter specified
-            message_id = None
-            if message_id_param and message_id_param in kwargs:
-                message_id = kwargs.get(message_id_param)
-
-            # Call the original function
-            result = (
-                await func(*args, **kwargs)
-                if inspect.iscoroutinefunction(func)
-                else func(*args, **kwargs)
-            )
-
-            # Handle different return types
-            if isinstance(result, AIStreamBuilder):
-                return await _handle_builder_result(result)
-
-            elif isinstance(result, AIStream):
-                return create_ai_stream_response(result)
-
-            elif inspect.isasyncgen(result):
-                # Result is an async generator object
-                # Wrap in AIStream to handle event-to-SSE conversion
-                stream = AIStream(result)
-                return create_ai_stream_response(stream)
-
-            elif isinstance(result, (StreamingResponse, Response)):
-                return result
-
-            else:
-                return await _handle_unknown_result(result, message_id)
-
-        return wrapper
+        pass
 
     return decorator
 
@@ -144,28 +112,7 @@ def streaming_endpoint(
 
     def decorator(func: Callable) -> Callable:
         @functools.wraps(func)
-        async def wrapper(*args: Any, **kwargs: Any) -> Response:
-            # Call the original function
-            result = (
-                await func(*args, **kwargs)
-                if inspect.iscoroutinefunction(func)
-                else func(*args, **kwargs)
-            )
-
-            if not isinstance(result, str):
-                raise ValueError(
-                    f"streaming_endpoint decorator expects string return, got {type(result)}"
-                )
-
-            from .response import stream_text_response
-
-            return await stream_text_response(
-                result,
-                chunk_size=chunk_size,
-                delay=delay,
-            )
-
-        return wrapper
+        pass
 
     return decorator
 
@@ -195,44 +142,6 @@ def tool_endpoint(tool_name: str) -> Callable:
 
     def decorator(func: Callable) -> Callable:
         @functools.wraps(func)
-        async def wrapper(*args: Any, **kwargs: Any) -> Response:
-            import uuid
-
-            # Extract input from kwargs or request body
-            input_data = kwargs.copy()
-
-            # Remove FastAPI injected parameters
-            for key in ["request", "response", "background_tasks"]:
-                input_data.pop(key, None)
-
-            # Generate tool call ID
-            tool_call_id = f"call_{uuid.uuid4().hex[:8]}"
-
-            # Call the tool function
-            try:
-                output = (
-                    await func(*args, **kwargs)
-                    if inspect.iscoroutinefunction(func)
-                    else func(*args, **kwargs)
-                )
-
-                # Build response stream
-                builder = AIStreamBuilder()
-                builder.start().tool_call(
-                    tool_name=tool_name,
-                    input_data=input_data,
-                    output_data=output,
-                    tool_call_id=tool_call_id,
-                ).finish()
-
-                return create_ai_stream_response(builder.build())
-
-            except Exception as e:
-                # Handle errors
-                builder = AIStreamBuilder()
-                builder.start().error(f"Tool {tool_name} failed: {str(e)}").finish()
-                return create_ai_stream_response(builder.build())
-
-        return wrapper
+        pass
 
     return decorator

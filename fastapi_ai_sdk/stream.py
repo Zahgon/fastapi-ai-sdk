@@ -95,14 +95,7 @@ class AIStream:
         Returns:
             A new AIStream with the transformation applied
         """
-
-        async def transformed_generator() -> AsyncGenerator[AnyStreamEvent, None]:
-            async for event in self._generator:
-                transformed = transform(event)
-                if transformed is not None:
-                    yield transformed
-
-        return AIStream(transformed_generator(), auto_close=self._auto_close)
+        pass
 
     def filter(
         self,
@@ -117,13 +110,7 @@ class AIStream:
         Returns:
             A new AIStream with the filter applied
         """
-
-        async def filtered_generator() -> AsyncGenerator[AnyStreamEvent, None]:
-            async for event in self._generator:
-                if predicate(event):
-                    yield event
-
-        return AIStream(filtered_generator(), auto_close=self._auto_close)
+        pass
 
 
 class AIStreamBuilder:
@@ -213,25 +200,7 @@ class AIStreamBuilder:
         Returns:
             Self for method chaining
         """
-        text_id = text_id or f"txt_{uuid.uuid4().hex[:8]}"
-
-        # Start text part
-        self._events.append(TextStartEvent(id=text_id))
-
-        # Add content (optionally chunked)
-        if chunk_size:
-            chunks = [
-                content[i : i + chunk_size] for i in range(0, len(content), chunk_size)
-            ]
-            for chunk in chunks:
-                self._events.append(TextDeltaEvent(id=text_id, delta=chunk))
-        else:
-            self._events.append(TextDeltaEvent(id=text_id, delta=content))
-
-        # End text part
-        self._events.append(TextEndEvent(id=text_id))
-
-        return self
+        pass
 
     def text_stream(
         self,
@@ -246,7 +215,7 @@ class AIStreamBuilder:
         Returns:
             A context manager for streaming text
         """
-        return TextStreamContext(self, text_id)
+        pass
 
     def reasoning(
         self,
@@ -265,25 +234,7 @@ class AIStreamBuilder:
         Returns:
             Self for method chaining
         """
-        reasoning_id = reasoning_id or f"r_{uuid.uuid4().hex[:8]}"
-
-        # Start reasoning part
-        self._events.append(ReasoningStartEvent(id=reasoning_id))
-
-        # Add content (optionally chunked)
-        if chunk_size:
-            chunks = [
-                content[i : i + chunk_size] for i in range(0, len(content), chunk_size)
-            ]
-            for chunk in chunks:
-                self._events.append(ReasoningDeltaEvent(id=reasoning_id, delta=chunk))
-        else:
-            self._events.append(ReasoningDeltaEvent(id=reasoning_id, delta=content))
-
-        # End reasoning part
-        self._events.append(ReasoningEndEvent(id=reasoning_id))
-
-        return self
+        pass
 
     def data(
         self,
@@ -370,14 +321,7 @@ class AIStreamBuilder:
         Returns:
             Self for method chaining
         """
-        self._events.append(StartStepEvent())
-
-        if func:
-            func(self)
-
-        self._events.append(FinishStepEvent())
-
-        return self
+        pass
 
     def error(self, error_text: str) -> "AIStreamBuilder":
         """
@@ -402,8 +346,7 @@ class AIStreamBuilder:
         Returns:
             Self for method chaining
         """
-        self._events.append(event)
-        return self
+        pass
 
     async def stream(self) -> AsyncGenerator[AnyStreamEvent, None]:
         """
@@ -473,8 +416,7 @@ class TextStreamContext:
         Returns:
             Self for method chaining
         """
-        self._builder._events.append(TextDeltaEvent(id=self._text_id, delta=delta))
-        return self
+        pass
 
 
 async def create_simple_text_stream(

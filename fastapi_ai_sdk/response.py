@@ -102,7 +102,7 @@ class AIStreamResponse(StreamingResponse):
         Returns:
             An AIStreamResponse instance
         """
-        return cls(stream=ai_stream, **kwargs)
+        pass
 
 
 async def stream_text_response(

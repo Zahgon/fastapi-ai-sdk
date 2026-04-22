@@ -153,9 +153,7 @@ class DataEvent(StreamEvent):
     @classmethod
     def validate_data_type(cls, v: str) -> str:
         """Ensure type starts with 'data-'."""
-        if not v.startswith("data-"):
-            raise ValueError("DataEvent type must start with 'data-'")
-        return v
+        pass
 
     @classmethod
     def create(cls, name: str, data: Dict[str, Any]) -> "DataEvent":
